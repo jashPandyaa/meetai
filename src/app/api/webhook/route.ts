@@ -46,6 +46,7 @@ export async function POST(req: NextRequest){
     }
 
     const eventType = (payload as Record<string, unknown>)?.type;
+    console.log("WEBHOOK RECEIVED:", eventType);
 
     if(eventType === "call.session_started"){
         const event = payload as CallSessionStartedEvent;
@@ -228,7 +229,7 @@ export async function POST(req: NextRequest){
                     ...previousMessages,
                     {role: "user" , content: text},
                 ],
-                model: "gpt-4o-mini"
+                model: "gemini-3.5-flash-lite"
             });
 
             const GptResponseText = GptResponse.choices[0].message.content;
