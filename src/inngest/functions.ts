@@ -30,7 +30,7 @@ Example:
 - Feature X automatically does Y
 - Mention of integration with Z
     `.trim(),
-    model : openai({ model: "gpt-4o-mini", apiKey: process.env.OPENAI_API_KEY }), 
+    model : openai({ model: "gpt-4o-mini", apiKey: process.env.GEMINI_API_KEY }), 
 })
 
 export const meetingsProcessing = inngest.createFunction(

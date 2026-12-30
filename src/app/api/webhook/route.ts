@@ -11,7 +11,11 @@ import { streamChat } from "@/lib/stream-chat";
 import { generateAvatarUri } from "@/lib/avatar";
 
 //DO CHANGE TO GEMINI API KEY IF NEED
-const openaiClient =new OpenAI({ apiKey: process.env.OPENAI_API_KEY!});
+// const openaiClient =new OpenAI({ apiKey: process.env.GEMINI_API_KEY!});
+const openaiClient = new OpenAI({
+    apiKey: process.env.GEMINI_API_KEY!,
+    baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+}); 
 
 function verifySignatureWithSDK(body: string, signature: string) : boolean {
     return streamVideo.verifyWebhook(body, signature);
@@ -86,15 +90,16 @@ export async function POST(req: NextRequest){
 
         const call = streamVideo.video.call("default", meetingId);
 
-        const realtimeClient = await streamVideo.video.connectOpenAi({
-            call,
-            openAiApiKey: process.env.OPENAI_API_KEY!,
-            agentUserId: existingAgent.id,
-        });
-
-        realtimeClient.updateSession({
-            instructions: existingAgent.instructions,
-        });
+                try {
+            const realtimeClient = await streamVideo.video.connectOpenAi({
+                call,
+                openAiApiKey: process.env.OPENAI_API_KEY!,
+                agentUserId: existingAgent.id,
+            });
+            realtimeClient.updateSession({ instructions: existingAgent.instructions });
+        } catch (err) {
+            console.error("Agent connect failed:", err);
+        }
     }else if(eventType === "call.session_participant_left"){
         const event = payload as CallSessionParticipantLeftEvent;
 
@@ -240,13 +245,13 @@ export async function POST(req: NextRequest){
                 variant: "botttsNeural",
             });
 
-            streamChat.upsertUser({
+            await streamChat.upsertUser({
                 id: existingAgent.id,
                 name : existingAgent.name,
                 image : avatarUrl,
             });
 
-            channel.sendMessage({
+            await channel.sendMessage({
                 text: GptResponseText,
                 user: {
                     id: existingAgent.id,
